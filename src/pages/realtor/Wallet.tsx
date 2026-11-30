@@ -1,6 +1,20 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import { toast } from "react-toastify";
-import { Check, CircleAlert, Coins, Copy, ExternalLink, Fuel, Gift, UserPlus, WalletMinimal } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  CircleAlert,
+  Coins,
+  Copy,
+  ExternalLink,
+  Fuel,
+  Gift,
+  Send,
+  UserPlus,
+  WalletMinimal,
+} from "lucide-react";
+import { SendTokensDialog } from "@/components/realtor/SendTokensDialog";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { Panel } from "@/components/dashboard/Panel";
 import { EmptyState } from "@/components/dashboard/EmptyState";
@@ -14,13 +28,16 @@ import { useIdentity } from "@/lib/identity";
 import { formatDate } from "@/lib/format";
 import {
   formatTokenAmount,
+  shortAddress,
   useOpenWallet,
   useWallet,
   useWalletBalances,
   useWalletRewards,
+  useWalletTransfers,
   type Reward,
   type TokenBalance,
   type Wallet,
+  type WalletTransfer,
 } from "@/lib/wallet";
 import { cn } from "@/lib/cn";
 
@@ -42,7 +59,8 @@ export function RealtorWallet() {
       ) : wallet?.status === "active" ? (
         <>
           <CourseRewards />
-          <WalletBalances />
+          <WalletBalances wallet={wallet} />
+          <RecentTransfers />
           <ReferralCard />
           <WalletAddress wallet={wallet} />
         </>
@@ -61,8 +79,9 @@ const CARD_TINTS = [
   "border-brand-ink/25 from-brand-ink/15 via-brand-ink/5",
 ];
 
-function WalletBalances() {
+function WalletBalances({ wallet }: { wallet: Wallet }) {
   const { data: balances, isPending, isError } = useWalletBalances();
+  const [sending, setSending] = useState<TokenBalance | null>(null);
 
   if (isPending)
     return (
@@ -91,23 +110,53 @@ function WalletBalances() {
     <Reveal y={16}>
       <div className="grid grid-cols-2 gap-6 max-md:grid-cols-1">
         {ordered.map((balance, index) => (
-          <BalanceCard key={balance.symbol} balance={balance} tint={CARD_TINTS[index % CARD_TINTS.length]} />
+          <BalanceCard
+            key={balance.symbol}
+            balance={balance}
+            tint={CARD_TINTS[index % CARD_TINTS.length]}
+            onSend={() => setSending(balance)}
+          />
         ))}
       </div>
+
+      {sending && (
+        <SendTokensDialog
+          open
+          onOpenChange={(open) => !open && setSending(null)}
+          balance={sending}
+          gas={balances.find(isGas)}
+          ownAddress={wallet.address}
+        />
+      )}
     </Reveal>
   );
 }
 
-function BalanceCard({ balance, tint }: { balance: TokenBalance; tint?: string }) {
+const hasTokens = (amount: string) => /[1-9]/.test(amount);
+
+function BalanceCard({ balance, tint, onSend }: { balance: TokenBalance; tint?: string; onSend: () => void }) {
   const gas = isGas(balance);
   const Icon = gas ? Fuel : Coins;
 
   return (
     <section className={cn("rounded-2xl border bg-surface bg-linear-to-br to-transparent p-7 max-sm:p-5", tint)}>
-      <p className="flex items-center gap-2 text-sm text-muted">
-        <Icon className="size-4 shrink-0" aria-hidden />
-        {gas ? `Gas balance (${balance.symbol})` : `${balance.name} balance`}
-      </p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="flex items-center gap-2 text-sm text-muted">
+          <Icon className="size-4 shrink-0" aria-hidden />
+          {gas ? `Gas balance (${balance.symbol})` : `${balance.name} balance`}
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={onSend}
+          disabled={!hasTokens(balance.amount)}
+          aria-label={`Send ${balance.symbol}`}
+          className="shrink-0 bg-surface"
+        >
+          <Send className="size-3.5" aria-hidden /> Send
+        </Button>
+      </div>
       <p className="mt-4 flex min-w-0 items-baseline gap-2.5" title={`${balance.amount} ${balance.symbol}`}>
         <span className="display truncate text-5xl tabular-nums text-ink max-sm:text-4xl">
           {formatTokenAmount(balance.amount)}
@@ -118,6 +167,76 @@ function BalanceCard({ balance, tint }: { balance: TokenBalance; tint?: string }
       </p>
       <TokenValue amount={balance.amount} symbol={balance.symbol} className="mt-1.5" />
     </section>
+  );
+}
+
+const TRANSFER_STATUS: Record<WalletTransfer["status"], { label: string; tone: string }> = {
+  sending: { label: "On its way", tone: "text-gold" },
+  sent: { label: "Sent", tone: "text-verified" },
+  failed: { label: "Not sent", tone: "text-rose-500" },
+};
+
+/** Hidden until the realtor has sent something. Only an error loading them says anything. */
+function RecentTransfers() {
+  const { data: transfers, isError } = useWalletTransfers();
+
+  if (isError)
+    return (
+      <Panel>
+        <p className="text-sm text-muted">Your recent transfers are not available right now.</p>
+      </Panel>
+    );
+
+  if (!transfers?.length) return null;
+
+  return (
+    <Reveal y={16}>
+      <Panel>
+        <h2 className="display text-lg text-ink">Recent transfers</h2>
+        <ul className="mt-4 divide-y divide-line">
+          {transfers.map((transfer) => {
+            const status = TRANSFER_STATUS[transfer.status];
+
+            return (
+              <li key={transfer.id} className="flex items-center gap-4 py-3.5 max-sm:gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-2 text-muted max-sm:hidden">
+                  <ArrowUpRight className="size-4" aria-hidden />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium tabular-nums text-ink">
+                    {formatTokenAmount(transfer.amount)} {transfer.symbol}
+                  </p>
+                  <p className="mt-0.5 truncate text-sm text-muted" title={transfer.destinationAddress}>
+                    To <span className="tabular-nums">{shortAddress(transfer.destinationAddress)}</span> ·{" "}
+                    {formatDate(transfer.createdAt)}
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  <span
+                    className={cn(
+                      "inline-flex items-center rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-semibold",
+                      status.tone,
+                    )}
+                  >
+                    {status.label}
+                  </span>
+                  {transfer.explorerUrl && (
+                    <a
+                      href={transfer.explorerUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+                    >
+                      View <ExternalLink className="size-3" aria-hidden />
+                    </a>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </Panel>
+    </Reveal>
   );
 }
 

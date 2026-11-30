@@ -157,6 +157,94 @@ export function useMyReferral(enabled: boolean) {
   });
 }
 
+/** The network fee for one transfer, paid in the chain's native coin. `fee` is a decimal string. */
+export interface TransferFee {
+  fee: string;
+  symbol: string;
+}
+
+export interface WalletTransfer {
+  id: string;
+  symbol: string;
+  /** A decimal string in token units. */
+  amount: string;
+  destinationAddress: string;
+  status: "sending" | "sent" | "failed";
+  explorerUrl: string | null;
+  createdAt: string;
+}
+
+export interface TransferRequest {
+  symbol: string;
+  amount: string;
+  destinationAddress: string;
+}
+
+export const WALLET_TRANSFERS_KEY = ["wallet", "transfers"];
+
+export const isBscAddress = (value: string) => /^0x[0-9a-fA-F]{40}$/.test(value);
+
+/** "0x12ab…9f3c", for an address that has to fit on one line. */
+export const shortAddress = (address: string) => `${address.slice(0, 6)}…${address.slice(-4)}`;
+
+/** A whole or decimal number of tokens, digits only. */
+export const isTokenAmount = (value: string) => /^\d+(\.\d+)?$/.test(value);
+
+/**
+ * A decimal string to whole base units, exactly: 18 decimals cannot survive a float. The
+ * caller checks `isTokenAmount` first; extra decimals past the token's precision are cut.
+ */
+export function toUnits(amount: string, decimals: number): bigint {
+  const [whole = "0", fraction = ""] = amount.split(".");
+  return BigInt(whole + fraction.slice(0, decimals).padEnd(decimals, "0"));
+}
+
+export function fromUnits(units: bigint, decimals: number): string {
+  const digits = units.toString().padStart(decimals + 1, "0");
+  const whole = digits.slice(0, digits.length - decimals);
+  const fraction = digits.slice(digits.length - decimals).replace(/0+$/, "");
+  return fraction ? `${whole}.${fraction}` : whole;
+}
+
+export function useTransferFee(request: TransferRequest, enabled: boolean) {
+  return useQuery({
+    queryKey: [...WALLET_TRANSFERS_KEY, "fee", request],
+    enabled,
+    staleTime: 30 * 1000,
+    retry: false,
+    queryFn: async () =>
+      (await api.post<{ status: string; data: { fee: TransferFee } }>("/wallets/me/transfers/estimate", request)).data
+        .data.fee,
+  });
+}
+
+export function useWalletTransfers() {
+  return useQuery({
+    queryKey: WALLET_TRANSFERS_KEY,
+    queryFn: async () =>
+      (await api.get<{ status: string; data: { transfers: WalletTransfer[] } }>("/wallets/me/transfers")).data.data
+        .transfers,
+    // A transfer settles on the chain in seconds to minutes, and nothing tells us when.
+    refetchInterval: (query) => (query.state.data?.some((t) => t.status === "sending") ? 15 * 1000 : false),
+  });
+}
+
+/** `requestKey` is made once per send, so a retry of the same send can never go out twice. */
+export function useSendTokens() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (request: TransferRequest & { requestKey: string }) =>
+      (await api.post<{ status: string; data: { transfer: WalletTransfer } }>("/wallets/me/transfers", request)).data
+        .data.transfer,
+    // A refused send is still a row in the list, so the list re-reads either way.
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: WALLET_BALANCES_KEY });
+      queryClient.invalidateQueries({ queryKey: WALLET_TRANSFERS_KEY, exact: true });
+    },
+  });
+}
+
 export function useOpenWallet() {
   const queryClient = useQueryClient();
 

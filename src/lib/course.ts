@@ -162,14 +162,10 @@ export interface JoinCourseBody {
   referralCode?: string;
 }
 
-/**
- * The signed-in realtor's own enrollment. `access` is null until it is paid for.
- * `dashboardOpened` is true when this very read opened a locked account that had paid.
- */
+/** The signed-in realtor's own enrollment. `access` is null until it is paid for. */
 export interface MyEnrollment {
   enrollment: LearnerEnrollment | null;
   access: string | null;
-  dashboardOpened: boolean;
 }
 
 /** `link` is the Flutterwave checkout; `reference` our tx_ref. */
@@ -322,15 +318,11 @@ export function forgetReferralCode() {
 
 /** The signed-in realtor's course: whether they have paid, and their link once they have. */
 export function useMyEnrollment(enabled: boolean) {
-  const queryClient = useQueryClient();
-
   return useQuery({
     queryKey: MY_ENROLLMENT_KEY,
     enabled,
     queryFn: async () => {
       const res = await api.get<Envelope<MyEnrollment>>("/course/me");
-      // The account's `courseLocked` just changed on the server: read it again.
-      if (res.data.data.dashboardOpened) void queryClient.invalidateQueries({ queryKey: ME_KEY });
       return res.data.data;
     },
   });

@@ -8,7 +8,6 @@ import {
   BadgeCheck,
   Check,
   CircleCheck,
-  GraduationCap,
   Loader2,
   MailCheck,
   Search,
@@ -39,7 +38,7 @@ const ROLES = [
   {
     value: "realtor",
     label: "I'm a realtor",
-    desc: "Watch the realtor course, then list your properties.",
+    desc: "Verify your identity and list your properties.",
     Icon: BadgeCheck,
   },
 ] as const;
@@ -285,9 +284,7 @@ export function SignUp() {
         </fieldset>
       )}
 
-      {role === "realtor" && !invite ? (
-        <CourseGate />
-      ) : role === "realtor" && inviteQuery.isPending ? (
+      {role === "realtor" && invite && inviteQuery.isPending ? (
         <div className="mt-7 h-80 animate-pulse rounded-2xl bg-surface-2" />
       ) : role === "realtor" && inviteQuery.isError ? (
         <InviteProblem message={apiMessage(inviteQuery.error)} />
@@ -412,34 +409,6 @@ export function SignUp() {
         </>
       )}
     </AuthShell>
-  );
-}
-
-/** Realtor sign-up without an invite: the way in is the course. */
-function CourseGate() {
-  return (
-    <div className="mt-7 rounded-2xl border border-line bg-surface p-6">
-      <span className="grid size-11 place-items-center rounded-xl bg-brand/10 text-brand-ink">
-        <GraduationCap className="size-5" aria-hidden />
-      </span>
-      <h2 className="mt-4 text-lg font-semibold text-ink">
-        Realtor accounts start with the course
-      </h2>
-      <p className="mt-1.5 text-sm leading-relaxed text-muted">
-        Watch the short realtor course and your registration link unlocks when
-        it ends.
-      </p>
-      <Link
-        to="/course"
-        className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand font-semibold text-[#04121f] shadow-[0_10px_30px_-12px_rgba(26,172,240,0.8)] transition-transform hover:-translate-y-0.5"
-      >
-        See the realtor course <ArrowRight className="size-4" aria-hidden />
-      </Link>
-      <p className="mt-4 text-center text-xs text-faint">
-        Already watched it? Open your course link from your email and register
-        from there.
-      </p>
-    </div>
   );
 }
 

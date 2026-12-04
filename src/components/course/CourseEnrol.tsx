@@ -6,7 +6,6 @@ import {
   ArrowRight,
   Blocks,
   Coins,
-  KeyRound,
   LayoutDashboard,
   Loader2,
   Play,
@@ -56,7 +55,6 @@ export function CourseEnrol({ course }: { course: PublicCourse }) {
     { label: "Blockchain technology masterclass", Icon: Blocks },
     { label: "Advanced AI storytelling masterclass", Icon: Sparkles },
     { label: "How INSPECTRA works and how rewards are earned", Icon: Play },
-    { label: "Your realtor dashboard, open as soon as you pay", Icon: KeyRound },
     { label: "A $USD digital asset on every transaction", Icon: Coins },
     { label: "Paid-for mentorship for the first 100 realtors", Icon: Users },
     { label: "Watch on your phone or laptop", Icon: Smartphone },
@@ -420,8 +418,7 @@ function JoinForm({ course, referral }: { course: PublicCourse; referral: Referr
 }
 
 /**
- * Signed in, the card answers for the account. Any realtor pays in one click, whether
- * their dashboard is waiting on the payment or was open before the course existed; once
+ * Signed in, the card answers for the account. Any realtor pays in one click; once
  * paid, they watch. A seeker is told the course opens a realtor account of its own, and
  * an admin is sent to watch it free.
  */
@@ -435,7 +432,6 @@ function SignedInCard({
   referral: Referral;
 }) {
   const realtor = user.role === "realtor";
-  const locked = realtor && user.courseLocked;
   const mine = useMyEnrollment(realtor);
   const checkout = useCourseCheckout();
   const [problem, setProblem] = useState<string | null>(null);
@@ -497,9 +493,7 @@ function SignedInCard({
     <>
       <ReferralNote referral={referral} />
       <Note>
-        {locked
-          ? "Complete your payment and your realtor dashboard opens straight away."
-          : "Your dashboard is open. Add the masterclasses and the digital asset rewards."}{" "}
+        Your dashboard is open. Add the masterclasses and the digital asset rewards.{" "}
         Your course link goes to <span className="font-semibold text-ink">{user.email}</span>.
       </Note>
       <button type="button" onClick={pay} disabled={checkout.isPending} className={cn("mt-6", PAY_BUTTON)}>
@@ -513,7 +507,7 @@ function SignedInCard({
       </button>
       <p className="mt-3 text-center text-xs text-faint">Card, bank transfer or USSD</p>
       {problem && <Problem>{problem}</Problem>}
-      {!locked && <DashboardLink />}
+      <DashboardLink />
     </>
   );
 }

@@ -9,7 +9,7 @@ export function CoursePath({ price }: { price: number }) {
   const steps: { title: string; body: string; Icon: LucideIcon }[] = [
     {
       title: `Enrol for ${formatPriceFull(price)}`,
-      body: "One form, one payment. Your dashboard opens straight away.",
+      body: "One form, one payment. Your course opens straight away.",
       Icon: CreditCard,
     },
     {

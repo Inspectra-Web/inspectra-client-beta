@@ -76,7 +76,6 @@ import { AdminNotFound } from "@/pages/admin/AdminNotFound";
 import { AdminSignIn } from "@/pages/AdminSignIn";
 import { VerifyEmail } from "@/pages/VerifyEmail";
 import { RequireAuth } from "@/components/auth/RequireAuth";
-import { RequireCourse } from "@/components/auth/RequireCourse";
 
 export const router = createBrowserRouter([
   {
@@ -134,43 +133,37 @@ export const router = createBrowserRouter([
   {
     element: <RequireAuth roles={["realtor"]} />,
     children: [
+      // Realtor dashboard: its own shell (grouped sidebar + topbar), outside the marketing chrome.
       {
-        // An account opened at the course checkout sees only the step left to take.
-        element: <RequireCourse />,
+        path: "/realtor",
+        element: <RealtorDashboardLayout />,
         children: [
-          // Realtor dashboard: its own shell (grouped sidebar + topbar), outside the marketing chrome.
+          { index: true, element: <RealtorOverview /> },
+          { path: "listings", element: <RealtorListings /> },
+          { path: "listings/new", element: <RealtorListingNew /> },
+          { path: "listings/:id", element: <RealtorListingDetail /> },
+          { path: "listings/:id/edit", element: <RealtorListingEdit /> },
+          { path: "leads", element: <RealtorLeads /> },
+          { path: "leads/:id", element: <RealtorLeadDetail /> },
+          { path: "inspections", element: <RealtorInspections /> },
+          { path: "inspections/:id", element: <RealtorInspectionDetail /> },
+          { path: "verification", element: <RealtorVerification /> },
+          // Certification is coming soon and the program has not been built, so the
+          // page is unrouted rather than deleted. /realtor/certification falls through
+          // to the in-shell NotFound until it ships.
+          // { path: "certification", element: <RealtorCertification /> },
+          { path: "subscription", element: <RealtorSubscription /> },
+          // Where Flutterwave returns. Inside the realtor branch on purpose: the jwt
+          // cookie has to ride along, and it only does on our own origin.
           {
-            path: "/realtor",
-            element: <RealtorDashboardLayout />,
-            children: [
-              { index: true, element: <RealtorOverview /> },
-              { path: "listings", element: <RealtorListings /> },
-              { path: "listings/new", element: <RealtorListingNew /> },
-              { path: "listings/:id", element: <RealtorListingDetail /> },
-              { path: "listings/:id/edit", element: <RealtorListingEdit /> },
-              { path: "leads", element: <RealtorLeads /> },
-              { path: "leads/:id", element: <RealtorLeadDetail /> },
-              { path: "inspections", element: <RealtorInspections /> },
-              { path: "inspections/:id", element: <RealtorInspectionDetail /> },
-              { path: "verification", element: <RealtorVerification /> },
-              // Certification is coming soon and the program has not been built, so the
-              // page is unrouted rather than deleted. /realtor/certification falls through
-              // to the in-shell NotFound until it ships.
-              // { path: "certification", element: <RealtorCertification /> },
-              { path: "subscription", element: <RealtorSubscription /> },
-              // Where Flutterwave returns. Inside the realtor branch on purpose: the jwt
-              // cookie has to ride along, and it only does on our own origin.
-              {
-                path: "subscription/callback",
-                element: <RealtorSubscriptionCallback />,
-              },
-              { path: "virtual-account", element: <RealtorVirtualAccount /> },
-              { path: "wallet", element: <RealtorWallet /> },
-              { path: "course", element: <RealtorCourse /> },
-              { path: "account", element: <RealtorAccount /> },
-              { path: "*", element: <RealtorNotFound /> },
-            ],
+            path: "subscription/callback",
+            element: <RealtorSubscriptionCallback />,
           },
+          { path: "virtual-account", element: <RealtorVirtualAccount /> },
+          { path: "wallet", element: <RealtorWallet /> },
+          { path: "course", element: <RealtorCourse /> },
+          { path: "account", element: <RealtorAccount /> },
+          { path: "*", element: <RealtorNotFound /> },
         ],
       },
     ],

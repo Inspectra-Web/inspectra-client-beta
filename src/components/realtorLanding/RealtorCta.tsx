@@ -27,10 +27,10 @@ export function RealtorCta() {
 
               <div className="mt-9 flex items-center justify-center gap-3 max-sm:flex-col">
                 <Link
-                  to="/course"
+                  to="/register?role=realtor"
                   className="inline-flex h-13 items-center justify-center gap-2 rounded-full bg-brand px-8 text-base font-semibold text-[#04121f] transition-transform hover:-translate-y-0.5 max-sm:w-full"
                 >
-                  Start with the realtor course
+                  Create your realtor account
                   <ArrowRight className="size-4" aria-hidden />
                 </Link>
                 <Link

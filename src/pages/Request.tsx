@@ -35,10 +35,6 @@ export function Request() {
           <h1 className="display mt-3 text-[2.75rem] leading-[1.05] text-ink text-balance max-md:text-4xl max-sm:text-[2rem]">
             Tell us the home you're looking for.
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-muted max-sm:text-[0.95rem]">
-            We're opening soon. File your request now and you'll be among the first to hear when
-            verified homes that match it go live.
-          </p>
         </div>
 
         <div className="mt-10 max-sm:mt-8">

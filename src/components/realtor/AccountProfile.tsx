@@ -46,6 +46,23 @@ export function AccountProfile({
 
   const name = displayName(user.fullname);
   const socials = SOCIAL_LABELS.filter((s) => profile.socials?.[s.key]);
+  const isPublic =
+    user.status === "active" &&
+    profile.review.status === "approved" &&
+    (verified || profile.certified);
+
+  const shareProfile = async () => {
+    if (!isPublic) {
+      toast.info("Your profile is not public yet, so there is no link to share.");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/realtors/${user.id}`);
+      toast.success("Profile link copied");
+    } catch {
+      toast.error("Could not copy the link. Try again.");
+    }
+  };
   const location = [profile.address, profile.city].filter(Boolean).join(", ");
 
   return (
@@ -96,7 +113,7 @@ export function AccountProfile({
                 <button onClick={onEdit} className={cn(buttonClasses("brand", "md"), "max-sm:flex-1")}>
                   <Pencil className="size-4" aria-hidden /> Edit profile
                 </button>
-                <button onClick={() => toast.success("Profile link copied")} className={cn(buttonClasses("outline", "md"), "max-sm:flex-1")}>
+                <button onClick={shareProfile} className={cn(buttonClasses("outline", "md"), "max-sm:flex-1")}>
                   <Share2 className="size-4" aria-hidden /> Share
                 </button>
               </div>

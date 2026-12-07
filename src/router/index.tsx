@@ -3,8 +3,8 @@ import { RootLayout } from "@/layouts/RootLayout";
 import { Landing } from "@/pages/Landing";
 import { Listings } from "@/pages/Listings";
 import { ListingDetail } from "@/pages/ListingDetail";
-// import { Realtors } from "@/pages/Realtors";
-// import { RealtorDetail } from "@/pages/RealtorDetail";
+import { Realtors } from "@/pages/Realtors";
+import { RealtorDetail } from "@/pages/RealtorDetail";
 import { GetCertified } from "@/pages/GetCertified";
 import { Pricing } from "@/pages/Pricing";
 import { About } from "@/pages/About";
@@ -85,10 +85,8 @@ export const router = createBrowserRouter([
       { index: true, element: <Landing /> },
       { path: "listings", element: <Listings /> },
       { path: "listings/:slug", element: <ListingDetail /> },
-      // The realtor directory stays hidden until something writes Profile.certified:
-      // every realtor would read "Not certified". The pages and their imports stay.
-      // { path: "realtors", element: <Realtors /> },
-      // { path: "realtors/:id", element: <RealtorDetail /> },
+      { path: "realtors", element: <Realtors /> },
+      { path: "realtors/:id", element: <RealtorDetail /> },
       { path: "enablement", element: <GetCertified /> },
       { path: "pricing", element: <Pricing /> },
       { path: "about", element: <About /> },

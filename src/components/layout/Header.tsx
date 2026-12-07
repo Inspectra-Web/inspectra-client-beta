@@ -15,6 +15,7 @@ import {
   Handshake,
   GraduationCap,
   House,
+  Users,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import logo from "@/assets/inspectra-logo-primary-lg.png";
@@ -40,8 +41,13 @@ interface NavGroup {
 
 const REALTORS: NavGroup = {
   label: "Realtors",
-  // "Find a realtor" returns with the /realtors directory when listings open.
   items: [
+    {
+      label: "Find a realtor",
+      to: "/realtors",
+      Icon: Users,
+      hint: "Browse identity-verified realtors near you",
+    },
     {
       label: "Realtor course",
       to: "/course",

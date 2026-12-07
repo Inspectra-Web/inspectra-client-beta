@@ -7,6 +7,7 @@ import { Panel } from "@/components/dashboard/Panel";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { Reveal } from "@/components/ui/Reveal";
 import { buttonClasses } from "@/components/ui/Button";
+import { ReferralNote, referralRefused, useReferral } from "@/components/course/Referral";
 import { apiMessage } from "@/lib/api";
 import { useCourse, useCourseCheckout, useMyEnrollment } from "@/lib/course";
 import { formatPriceFull } from "@/lib/format";
@@ -102,44 +103,56 @@ function Lessons({
 
 function Buy({ price }: { price: number }) {
   const checkout = useCourseCheckout();
+  const referral = useReferral();
   const [problem, setProblem] = useState<string | null>(null);
 
   async function pay() {
     setProblem(null);
     try {
-      const { link } = await checkout.mutateAsync();
+      const { link } = await checkout.mutateAsync(referral.code || undefined);
       window.location.assign(link);
     } catch (error) {
-      setProblem(apiMessage(error, "Checkout did not start. Try again."));
+      const message = apiMessage(error, "Checkout did not start. Try again.");
+      if (referralRefused(message)) {
+        referral.drop();
+        setProblem(`${message} Pay again to continue without a referrer.`);
+        return;
+      }
+      setProblem(message);
     }
   }
 
   return (
-    <div className="mt-6 flex items-end justify-between gap-6 border-t border-line pt-6 max-sm:flex-col max-sm:items-start">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-faint">One payment</p>
-        <p className="display mt-1 text-4xl tabular-nums text-ink">{formatPriceFull(price)}</p>
-        <Link to="/course" className="mt-2 inline-block text-sm font-medium text-brand-ink hover:underline">
-          See what is inside
-        </Link>
+    <div className="mt-6 border-t border-line pt-6">
+      <div className="max-w-sm">
+        <ReferralNote referral={referral} />
       </div>
-      <div className="flex flex-col items-end gap-2 max-sm:items-start">
-        <button
-          type="button"
-          onClick={pay}
-          disabled={checkout.isPending}
-          className={cn(buttonClasses("brand", "md"), "min-w-40")}
-        >
-          {checkout.isPending ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-          ) : (
-            <>
-              Pay {formatPriceFull(price)} <ArrowRight className="size-4" aria-hidden />
-            </>
-          )}
-        </button>
-        <p className="text-xs text-faint">Card, bank transfer or USSD</p>
-        {problem && <p role="alert" className="text-sm text-gold">{problem}</p>}
+      <div className="mt-6 flex items-end justify-between gap-6 max-sm:flex-col max-sm:items-start">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-faint">One payment</p>
+          <p className="display mt-1 text-4xl tabular-nums text-ink">{formatPriceFull(price)}</p>
+          <Link to="/course" className="mt-2 inline-block text-sm font-medium text-brand-ink hover:underline">
+            See what is inside
+          </Link>
+        </div>
+        <div className="flex flex-col items-end gap-2 max-sm:items-start">
+          <button
+            type="button"
+            onClick={pay}
+            disabled={checkout.isPending}
+            className={cn(buttonClasses("brand", "md"), "min-w-40")}
+          >
+            {checkout.isPending ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden />
+            ) : (
+              <>
+                Pay {formatPriceFull(price)} <ArrowRight className="size-4" aria-hidden />
+              </>
+            )}
+          </button>
+          <p className="text-xs text-faint">Card, bank transfer or USSD</p>
+          {problem && <p role="alert" className="text-sm text-gold">{problem}</p>}
+        </div>
       </div>
     </div>
   );

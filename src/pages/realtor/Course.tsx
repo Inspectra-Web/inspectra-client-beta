@@ -48,6 +48,7 @@ export function RealtorCourse() {
       ) : (
         <Reveal y={16}>
           <Panel className="max-w-3xl">
+            <Cover src={course.data.cover} />
             <p className="flex items-center gap-2 text-sm text-faint">
               <GraduationCap className="size-4" aria-hidden />
               {course.data.lessons.length} {course.data.lessons.length === 1 ? "lesson" : "lessons"}
@@ -66,6 +67,22 @@ export function RealtorCourse() {
         </Reveal>
       )}
     </div>
+  );
+}
+
+/** The course cover. Left out when there is none or it fails to load, rather than a broken image. */
+function Cover({ src }: { src: string }) {
+  const [failed, setFailed] = useState(false);
+
+  if (!src || failed) return null;
+
+  return (
+    <img
+      src={src}
+      alt=""
+      onError={() => setFailed(true)}
+      className="mb-6 aspect-video w-full rounded-xl border border-line bg-surface-2 object-cover"
+    />
   );
 }
 

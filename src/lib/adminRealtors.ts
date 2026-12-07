@@ -1,7 +1,9 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "./api";
 import type { AuthStatus } from "./auth";
+import { ADMIN_USERS_KEY, type UserDetail } from "./adminUsers";
+import type { Profile, ReviewStatus } from "./profile";
 
 /** A realtor row: the account, plus the agency and the two trust flags. */
 export interface AdminRealtor {
@@ -17,6 +19,8 @@ export interface AdminRealtor {
   certified: boolean;
   /** Identity.verified: NIN or BVN face-matched against the person. */
   identityVerified: boolean;
+  /** Profile.review.status: only an approved profile is public or may list. */
+  reviewStatus: ReviewStatus;
   createdAt: string;
 }
 
@@ -35,6 +39,8 @@ export interface RealtorCounts {
 export interface RealtorDirectory {
   realtors: AdminRealtor[];
   counts: RealtorCounts;
+  /** Per review status, counted before every filter like the counts above. */
+  reviews: Record<ReviewStatus, number>;
   page: number;
   limit: number;
   total: number;
@@ -46,6 +52,7 @@ export interface RealtorQuery {
   certified: "all" | "yes" | "no";
   identity: "all" | "verified" | "unverified";
   status: AuthStatus | "all";
+  review: ReviewStatus | "all";
   page: number;
 }
 
@@ -64,6 +71,7 @@ export const REALTORS_QUERY: RealtorQuery = {
   certified: "all",
   identity: "all",
   status: "all",
+  review: "all",
   page: 1,
 };
 
@@ -80,5 +88,39 @@ export function useAdminRealtors(query: RealtorQuery) {
       return res.data.data;
     },
     placeholderData: keepPreviousData,
+  });
+}
+
+export const REVIEW_LABELS: Record<ReviewStatus, string> = {
+  incomplete: "Incomplete",
+  pending: "Pending review",
+  approved: "Approved",
+  rejected: "Changes requested",
+};
+
+export type ProfileVerdict = { decision: "approve" } | { decision: "reject"; reason: string };
+
+interface VerdictResponse {
+  status: string;
+  message?: string;
+  data: { profile: Profile };
+}
+
+/** Approve a realtor profile, or send it back with a reason. */
+export function useReviewRealtorProfile(id: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (verdict: ProfileVerdict) => {
+      const res = await api.patch<VerdictResponse>(`/admin/realtors/${id}/review`, verdict);
+      return res.data;
+    },
+    onSuccess: ({ data }) => {
+      queryClient.setQueryData<UserDetail>([...ADMIN_USERS_KEY, id], (prev) =>
+        prev ? { ...prev, profile: data.profile } : prev,
+      );
+      // The directory rows, its counts and the sidebar pill all move with it.
+      void queryClient.invalidateQueries({ queryKey: ADMIN_REALTORS_KEY });
+    },
   });
 }

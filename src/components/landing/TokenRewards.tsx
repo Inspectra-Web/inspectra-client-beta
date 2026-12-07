@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { CalendarCheck, Clock, Coins, Flame, House, Receipt, Tag } from "lucide-react";
+import { CalendarCheck, Coins, Flame, House, Receipt, Tag } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
@@ -65,15 +65,9 @@ export function TokenRewards({ audience = "seeker" }: { audience?: Audience }) {
           />
           <div className="relative grid grid-cols-2 items-center gap-14 p-14 max-lg:grid-cols-1 max-lg:gap-10 max-lg:p-10 max-sm:p-7">
             <div>
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-brand">
-                  Token rewards
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-white/80">
-                  <Clock className="size-3" strokeWidth={2.5} aria-hidden />
-                  Coming soon
-                </span>
-              </div>
+              <span className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-brand">
+                Token rewards
+              </span>
               <h2 className="display mt-4 text-[2.6rem] text-white text-balance max-lg:text-4xl max-sm:text-3xl">
                 {copy.title}
               </h2>

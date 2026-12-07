@@ -26,6 +26,7 @@ import {
   WalletMinimal,
 } from "lucide-react";
 import { Panel } from "@/components/dashboard/Panel";
+import { ProfileReviewPanel } from "@/components/admin/ProfileReviewPanel";
 import { Reveal } from "@/components/ui/Reveal";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -192,6 +193,17 @@ function RealtorDetailView({ detail }: { detail: UserDetail }) {
           </div>
         </div>
       </Reveal>
+
+      {profile && (
+        <Reveal y={16}>
+          <ProfileReviewPanel
+            realtorId={user.id}
+            name={name}
+            review={profile.review}
+            identityVerified={identity?.verified ?? false}
+          />
+        </Reveal>
+      )}
 
       {profile?.bio && (
         <Reveal y={16}>

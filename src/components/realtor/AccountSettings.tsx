@@ -5,7 +5,7 @@ import { toast } from "react-toastify";
 import dayjs from "dayjs";
 import { Loader2, Check, ImagePlus, Lock, CalendarDays } from "lucide-react";
 import { Panel } from "@/components/dashboard/Panel";
-import { AuthField } from "@/components/auth/AuthField";
+import { AuthField, RequiredMark } from "@/components/auth/AuthField";
 import { Calendar } from "@/components/ui/Calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/Popover";
 import {
@@ -84,10 +84,14 @@ export function AccountSettings({ onSaved }: { onSaved: () => void }) {
     },
   });
 
-  const nameLocked = identity?.ninVerified === true;
+  const verified = identity?.verified === true;
+  const nameLocked = verified;
   const lockedField = cn(nameLocked && "cursor-not-allowed bg-surface-2/60 text-muted");
   // A NIN verified before the date was asked for leaves it open once, as the server does.
-  const dobLocked = nameLocked && !!profile?.dateOfBirth;
+  const dobLocked = (identity?.ninVerified === true || verified) && !!profile?.dateOfBirth;
+  // Contact details lock at full verification. A blank one stays open so it can be added once.
+  const phoneLocked = verified && !!user.phone?.trim();
+  const addressLocked = verified && !!profile?.address.trim();
 
   const desc = watch("bio") ?? "";
   const [openSelect, setOpenSelect] = useState<string | null>(null);
@@ -108,8 +112,13 @@ export function AccountSettings({ onSaved }: { onSaved: () => void }) {
     } as ProfileUpdate;
 
     try {
-      await updateProfile.mutateAsync(payload);
-      toast.success("Profile updated");
+      const before = profile?.review.status;
+      const { profile: saved } = await updateProfile.mutateAsync(payload);
+      toast.success(
+        saved.review.status === "pending" && before !== "pending"
+          ? "Profile saved and sent for review"
+          : "Profile updated",
+      );
       onSaved();
     } catch (error) {
       toast.error(apiMessage(error));
@@ -131,26 +140,35 @@ export function AccountSettings({ onSaved }: { onSaved: () => void }) {
       {/* self summary */}
       <Panel title="Self summary">
         <div className="space-y-5">
+          <p className="text-xs text-muted">
+            Fields marked <RequiredMark /> are required before you can save.
+            {profile?.review.status === "approved" &&
+              " Changes to your photo, self description or agency go back for review before buyers see them."}
+          </p>
           <div>
             <div className="grid grid-cols-3 gap-4 max-sm:grid-cols-1">
-              <AuthField label="First name" readOnly={nameLocked} className={lockedField} error={errors.firstName?.message} {...register("firstName")} />
-              <AuthField label="Last name" readOnly={nameLocked} className={lockedField} error={errors.lastName?.message} {...register("lastName")} />
+              <AuthField label="First name" requiredMark readOnly={nameLocked} className={lockedField} error={errors.firstName?.message} {...register("firstName")} />
+              <AuthField label="Last name" requiredMark readOnly={nameLocked} className={lockedField} error={errors.lastName?.message} {...register("lastName")} />
               <AuthField label="Middle name" readOnly={nameLocked} className={lockedField} {...register("middleName")} />
             </div>
             <p className="mt-2 flex items-center gap-1.5 text-xs text-faint">
               {nameLocked && <Lock className="size-3 shrink-0" aria-hidden />}
               {nameLocked
-                ? "Locked to your verified NIN."
+                ? "Locked to your verified identity."
                 : "Must match your NIN exactly, including your middle name, before you verify your identity."}
             </p>
           </div>
 
           <div>
-            <label htmlFor="bio" className="mb-1.5 block text-sm font-medium text-ink">Self description</label>
+            <label htmlFor="bio" className="mb-1.5 block text-sm font-medium text-ink">Self description<RequiredMark /></label>
             <textarea
               id="bio" rows={4}
               placeholder="Tell buyers what you specialize in and how you work…"
-              className="w-full resize-none rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-faint focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
+              aria-invalid={!!errors.bio}
+              className={cn(
+                "w-full resize-none rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-faint focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30",
+                errors.bio && "border-rose-400 focus-visible:ring-rose-400/25",
+              )}
               {...register("bio")}
             />
             <div className="mt-1 flex items-center justify-between">
@@ -174,15 +192,33 @@ export function AccountSettings({ onSaved }: { onSaved: () => void }) {
                 Your email is tied to sign-in. Contact support to change it.
               </p>
             </div>
-            <AuthField label="Address" {...register("address")} />
+            <div>
+              <AuthField
+                label="Home address" requiredMark
+                readOnly={addressLocked}
+                className={cn(addressLocked && "cursor-not-allowed bg-surface-2/60 text-muted")}
+                error={errors.address?.message}
+                {...register("address")}
+              />
+              {addressLocked && <LockedNote />}
+            </div>
           </div>
           <div className="grid grid-cols-3 gap-4 max-sm:grid-cols-1">
-            <AuthField label="City" {...register("city")} />
-            <AuthField label="State / Province" {...register("state")} />
+            <AuthField label="City" requiredMark error={errors.city?.message} {...register("city")} />
+            <AuthField label="State" requiredMark error={errors.state?.message} {...register("state")} />
             <AuthField label="Country" {...register("country")} />
           </div>
           <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
-            <AuthField label="Telephone" type="tel" error={errors.phone?.message} {...register("phone")} />
+            <div>
+              <AuthField
+                label="Telephone" type="tel" requiredMark
+                readOnly={phoneLocked}
+                className={cn(phoneLocked && "cursor-not-allowed bg-surface-2/60 text-muted")}
+                error={errors.phone?.message}
+                {...register("phone")}
+              />
+              {phoneLocked && <LockedNote />}
+            </div>
             <AuthField label="WhatsApp" type="tel" error={errors.whatsapp?.message} {...register("whatsapp")} />
           </div>
           <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
@@ -258,6 +294,7 @@ export function AccountSettings({ onSaved }: { onSaved: () => void }) {
 /** Its own form-free block: uploading is immediate, not part of the save. */
 function PhotoPanel() {
   const user = useAuthUser();
+  const approved = useProfile().data?.review.status === "approved";
   const uploadAvatar = useUploadAvatar();
   const removeAvatar = useRemoveAvatar();
   const busy = uploadAvatar.isPending || removeAvatar.isPending;
@@ -276,7 +313,7 @@ function PhotoPanel() {
 
     try {
       await uploadAvatar.mutateAsync(file);
-      toast.success("Photo updated");
+      toast.success(approved ? "Photo updated and sent for review" : "Photo updated");
     } catch (err) {
       toast.error(apiMessage(err));
     }
@@ -287,7 +324,7 @@ function PhotoPanel() {
 
     try {
       await removeAvatar.mutateAsync();
-      toast.success("Photo removed");
+      toast.success(approved ? "Photo removed and sent for review" : "Photo removed");
     } catch (err) {
       toast.error(apiMessage(err));
     }
@@ -354,6 +391,15 @@ function PhotoPanel() {
   );
 }
 
+function LockedNote() {
+  return (
+    <p className="mt-1.5 flex items-center gap-1.5 text-xs text-faint">
+      <Lock className="size-3 shrink-0" aria-hidden />
+      Locked after identity verification. Contact support to change it.
+    </p>
+  );
+}
+
 function LabeledSelect({
   label, value, onValueChange, placeholder, children, open, onOpenChange,
 }: {
@@ -385,7 +431,7 @@ function BirthDateField({
 
   return (
     <div className="space-y-1.5">
-      <label className="text-sm font-medium text-ink">Date of birth</label>
+      <label className="text-sm font-medium text-ink">Date of birth<RequiredMark /></label>
       <Popover open={open} onOpenChange={onOpenChange}>
         <PopoverTrigger
           type="button"

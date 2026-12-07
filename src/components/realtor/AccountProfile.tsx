@@ -5,6 +5,7 @@ import {
   Building2, Layers, MapPinned, CircleDot, MessageSquare, User, ExternalLink,
 } from "lucide-react";
 import { Panel } from "@/components/dashboard/Panel";
+import { ProfileReviewBanner } from "@/components/realtor/ProfileReviewBanner";
 import { Reveal } from "@/components/ui/Reveal";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { buttonClasses } from "@/components/ui/Button";
@@ -130,6 +131,10 @@ export function AccountProfile({
             </div>
           </div>
         </div>
+      </Reveal>
+
+      <Reveal y={16}>
+        <ProfileReviewBanner review={profile.review} identityVerified={verified} onEdit={onEdit} />
       </Reveal>
 
       {!verified && (

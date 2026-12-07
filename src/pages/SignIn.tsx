@@ -131,15 +131,6 @@ export function SignIn() {
           {...register("password")}
         />
 
-        <label className="flex items-center gap-2.5 text-sm text-muted">
-          <input
-            type="checkbox"
-            className="size-4 rounded border-line text-brand accent-brand"
-            {...register("remember")}
-          />
-          Keep me signed in
-        </label>
-
         {/* Login is refused until the address is verified. Offer the way out here. */}
         {unverified && (
           <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm text-muted">

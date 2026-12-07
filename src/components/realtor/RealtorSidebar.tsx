@@ -37,7 +37,7 @@ type NavGroup = { label: string; items: NavItem[] };
 // Grouped so trust is a first-class part of the realtor's workspace, not buried in a flat list.
 const navGroups = (newLeads: number, requested: number): NavGroup[] => [
   {
-    label: "Main",
+    label: "Your work",
     items: [
       { label: "Overview", to: "/realtor", Icon: LayoutDashboard, end: true },
       { label: "Listings", to: "/realtor/listings", Icon: Building2 },
@@ -46,7 +46,7 @@ const navGroups = (newLeads: number, requested: number): NavGroup[] => [
     ],
   },
   {
-    label: "Standing",
+    label: "Trust & training",
     items: [
       { label: "Verification", to: "/realtor/verification", Icon: ShieldCheck },
       { label: "Realtor course", to: "/realtor/course", Icon: GraduationCap },
@@ -55,7 +55,7 @@ const navGroups = (newLeads: number, requested: number): NavGroup[] => [
     ],
   },
   {
-    label: "Business",
+    label: "Money & account",
     items: [
       { label: "Subscription", to: "/realtor/subscription", Icon: CreditCard },
       { label: "Virtual account", to: "/realtor/virtual-account", Icon: Landmark },

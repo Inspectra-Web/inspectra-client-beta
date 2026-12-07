@@ -7,6 +7,16 @@ interface FieldBase extends React.ComponentProps<"input"> {
   label: string;
   error?: string;
   hint?: React.ReactNode;
+  /** Shows the asterisk. Not `required`, which would hand validation to the browser. */
+  requiredMark?: boolean;
+}
+
+export function RequiredMark() {
+  return (
+    <span aria-hidden className="ml-0.5 text-rose-500">
+      *
+    </span>
+  );
 }
 
 /**
@@ -14,7 +24,7 @@ interface FieldBase extends React.ComponentProps<"input"> {
  * Establishes the app's first form-field pattern over the shadcn-style Input primitive.
  */
 export const AuthField = React.forwardRef<HTMLInputElement, FieldBase>(
-  function AuthField({ label, error, hint, id, className, ...props }, ref) {
+  function AuthField({ label, error, hint, requiredMark, id, className, ...props }, ref) {
     const fieldId = id ?? props.name;
     return (
       <div className="space-y-1.5">
@@ -24,6 +34,7 @@ export const AuthField = React.forwardRef<HTMLInputElement, FieldBase>(
             className="text-sm font-medium text-ink"
           >
             {label}
+            {requiredMark && <RequiredMark />}
           </label>
           {hint}
         </div>

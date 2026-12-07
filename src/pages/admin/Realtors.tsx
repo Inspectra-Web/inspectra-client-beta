@@ -9,11 +9,13 @@ import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { AdminSelect } from "@/components/admin/AdminSelect";
+import { ReviewChip } from "@/components/admin/ReviewChip";
 import { apiMessage } from "@/lib/api";
 import {
   useAdminRealtors,
   PAGE_SIZE,
   REALTORS_QUERY,
+  REVIEW_LABELS,
   type RealtorQuery,
 } from "@/lib/adminRealtors";
 import { displayName, formatDate } from "@/lib/format";
@@ -45,7 +47,12 @@ export function AdminRealtors() {
   const pages = data?.pages ?? 1;
   const total = data?.total ?? 0;
   const filtered =
-    query.q !== "" || query.certified !== "all" || query.identity !== "all";
+    query.q !== "" || query.certified !== "all" || query.identity !== "all" || query.review !== "all";
+  const reviews = data?.reviews;
+  const reviewOption = (value: Exclude<RealtorQuery["review"], "all">) => ({
+    value,
+    label: reviews ? `${REVIEW_LABELS[value]} (${reviews[value]})` : REVIEW_LABELS[value],
+  });
 
   return (
     <div className="space-y-8">
@@ -69,6 +76,23 @@ export function AdminRealtors() {
               className="h-10 pl-11"
             />
           </div>
+          <AdminSelect
+            label="Profile review"
+            // Wider than the rest: its options carry a count, e.g. "Changes requested (12)".
+            className="w-60 max-sm:w-full"
+            {...selectProps("review")}
+            value={query.review}
+            onChange={(review) =>
+              setQuery((prev) => ({ ...prev, review: review as RealtorQuery["review"], page: 1 }))
+            }
+            options={[
+              { value: "all", label: "Any review" },
+              reviewOption("pending"),
+              reviewOption("approved"),
+              reviewOption("rejected"),
+              reviewOption("incomplete"),
+            ]}
+          />
           <AdminSelect
             label="Certification"
             {...selectProps("certified")}
@@ -120,12 +144,13 @@ export function AdminRealtors() {
         <Reveal y={16}>
           <DataTable
             className={cn("transition-opacity", isPlaceholderData && "opacity-60")}
-            minWidthClass="sm:min-w-[800px]"
+            minWidthClass="sm:min-w-[920px]"
             head={
               <tr>
                 <th className={cn(thCls, "w-12")}>S/N</th>
                 <th className={thCls}>Realtor</th>
                 <th className={cn(thCls, "max-md:hidden")}>City</th>
+                <th className={thCls}>Profile</th>
                 <th className={thCls}>Certified</th>
                 <th className={cn(thCls, "max-lg:hidden")}>Identity</th>
                 <th className={cn(thCls, "max-md:hidden")}>Joined</th>
@@ -150,6 +175,9 @@ export function AdminRealtors() {
                     </div>
                   </td>
                   <td className={cn(tdCls, "text-sm text-muted max-md:hidden")}>{r.city || "—"}</td>
+                  <td className={tdCls}>
+                    <ReviewChip status={r.reviewStatus} />
+                  </td>
                   <td className={tdCls}>
                     {r.certified ? (
                       <span className="inline-flex items-center gap-1.5 text-sm font-medium text-verified">

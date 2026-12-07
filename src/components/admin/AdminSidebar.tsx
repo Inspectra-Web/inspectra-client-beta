@@ -2,6 +2,7 @@ import logoPrimary from "@/assets/inspectra-logo-primary-lg.png";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { QUEUE_QUERY, useAdminListings } from "@/lib/adminListings";
 import { DISPUTES_QUERY, useAdminDisputes } from "@/lib/adminDisputes";
+import { REALTORS_QUERY, useAdminRealtors } from "@/lib/adminRealtors";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { useAuthUser } from "@/lib/auth";
@@ -75,6 +76,8 @@ export function AdminSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const queueCount = data?.total ?? 0;
   // Same: the disputes page opens on this query, so they share a cache entry.
   const disputeCount = useAdminDisputes(DISPUTES_QUERY).data?.counts.open ?? 0;
+  // The directory's resting query, so the pill and the page share one cache entry.
+  const profileCount = useAdminRealtors(REALTORS_QUERY).data?.reviews.pending ?? 0;
 
   return (
     <div className="flex h-full flex-col p-5">
@@ -118,6 +121,14 @@ export function AdminSidebar({ onNavigate }: { onNavigate?: () => void }) {
                 {to === "/admin/disputes" && disputeCount > 0 && (
                   <span className="rounded-full bg-rose-500/10 px-1.5 text-xs font-semibold tabular-nums text-rose-500">
                     {disputeCount}
+                  </span>
+                )}
+                {to === "/admin/realtors" && profileCount > 0 && (
+                  <span
+                    className="rounded-full bg-gold/15 px-1.5 text-xs font-semibold tabular-nums text-gold"
+                    title="Profiles waiting for review"
+                  >
+                    {profileCount}
                   </span>
                 )}
                 {to === "/admin/verification" && queueCount > 0 && (

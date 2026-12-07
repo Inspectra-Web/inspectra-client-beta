@@ -17,7 +17,6 @@ export const passwordSchema = z
 export const signInSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, "Enter your password"),
-  remember: z.boolean().optional(),
 });
 export type SignInValues = z.infer<typeof signInSchema>;
 

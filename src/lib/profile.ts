@@ -26,6 +26,17 @@ export type Gender = "Female" | "Male" | "Other" | "Prefer not to say";
 export type AvailabilityStatus = "Available" | "Busy" | "Away";
 export type ContactMeans = "Phone" | "WhatsApp" | "Email" | "Phone & WhatsApp";
 
+/** The admin review a realtor profile goes through before it is public or may list. */
+export type ReviewStatus = "incomplete" | "pending" | "approved" | "rejected";
+
+export interface ProfileReview {
+  status: ReviewStatus;
+  /** Why it was sent back. Empty unless rejected. */
+  reason: string;
+  submittedAt?: string;
+  reviewedAt?: string;
+}
+
 export interface Profile {
   id: string;
   firstName: string;
@@ -48,6 +59,7 @@ export interface Profile {
   contactMeans: ContactMeans;
   socials: { instagram: string; linkedin: string; facebook: string; x: string };
   certified: boolean;
+  review: ProfileReview;
   preferredCity: string;
   propertyCategories: string[];
   propertyInterests: string[];
@@ -57,7 +69,7 @@ export interface Profile {
 
 /** Every field optional: each panel of the account page saves only its own section. */
 export type ProfileUpdate = Partial<
-  Omit<Profile, "id" | "certified" | "createdAt" | "updatedAt"> & { phone: string }
+  Omit<Profile, "id" | "certified" | "review" | "createdAt" | "updatedAt"> & { phone: string }
 >;
 
 /**
@@ -164,7 +176,11 @@ export function useUploadAvatar() {
       const res = await api.post<UserResponse>("/profile/me/avatar", body);
       return res.data.data.user;
     },
-    onSuccess: (user) => queryClient.setQueryData(ME_KEY, user),
+    onSuccess: (user) => {
+      queryClient.setQueryData(ME_KEY, user);
+      // The photo is reviewed content: changing it can send the profile back for review.
+      void queryClient.invalidateQueries({ queryKey: PROFILE_KEY });
+    },
   });
 }
 
@@ -176,6 +192,10 @@ export function useRemoveAvatar() {
       const res = await api.delete<UserResponse>("/profile/me/avatar");
       return res.data.data.user;
     },
-    onSuccess: (user) => queryClient.setQueryData(ME_KEY, user),
+    onSuccess: (user) => {
+      queryClient.setQueryData(ME_KEY, user);
+      // The photo is reviewed content: changing it can send the profile back for review.
+      void queryClient.invalidateQueries({ queryKey: PROFILE_KEY });
+    },
   });
 }

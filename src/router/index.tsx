@@ -49,6 +49,7 @@ import { RealtorSubscriptionCallback } from "@/pages/realtor/SubscriptionCallbac
 import { RealtorAccount } from "@/pages/realtor/Account";
 import { RealtorVirtualAccount } from "@/pages/realtor/VirtualAccount";
 import { RealtorWallet } from "@/pages/realtor/Wallet";
+import { RealtorStatement } from "@/pages/realtor/Statement";
 import { RealtorCourse } from "@/pages/realtor/Course";
 import { RealtorNotFound } from "@/pages/realtor/RealtorNotFound";
 import { AdminDashboardLayout } from "@/layouts/AdminDashboardLayout";
@@ -159,6 +160,7 @@ export const router = createBrowserRouter([
           },
           { path: "virtual-account", element: <RealtorVirtualAccount /> },
           { path: "wallet", element: <RealtorWallet /> },
+          { path: "statement", element: <RealtorStatement /> },
           { path: "course", element: <RealtorCourse /> },
           { path: "account", element: <RealtorAccount /> },
           { path: "*", element: <RealtorNotFound /> },

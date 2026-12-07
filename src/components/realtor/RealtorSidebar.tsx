@@ -21,6 +21,7 @@ import {
   Plus,
   ShieldCheck,
   UserCircle,
+  ReceiptText,
   WalletMinimal,
 } from "lucide-react";
 import { Link, NavLink } from "react-router";
@@ -60,6 +61,7 @@ const navGroups = (newLeads: number, requested: number): NavGroup[] => [
       { label: "Subscription", to: "/realtor/subscription", Icon: CreditCard },
       { label: "Virtual account", to: "/realtor/virtual-account", Icon: Landmark },
       { label: "Wallet", to: "/realtor/wallet", Icon: WalletMinimal },
+      { label: "Statement", to: "/realtor/statement", Icon: ReceiptText },
       { label: "Account", to: "/realtor/account", Icon: UserCircle },
     ],
   },

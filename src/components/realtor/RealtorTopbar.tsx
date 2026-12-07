@@ -14,6 +14,7 @@ const TITLES: Record<string, string> = {
   "/realtor/subscription": "Subscription",
   "/realtor/virtual-account": "Virtual account",
   "/realtor/wallet": "Wallet",
+  "/realtor/statement": "Statement",
   "/realtor/account": "Account",
 };
 

@@ -1,70 +1,7 @@
-import { useEffect, useState } from "react";
-import { useLocation } from "react-router";
+import { useState } from "react";
 import { Loader2, UserCheck } from "lucide-react";
 
-import { apiStatus } from "@/lib/api";
-import {
-  forgetReferralCode,
-  referralCodeFrom,
-  rememberReferralCode,
-  useReferrer,
-} from "@/lib/course";
-
-export interface Referral {
-  /** The code to send with the checkout; empty when there is none or it does not work. */
-  code: string;
-  /** Set once the code is confirmed. */
-  firstName: string | null;
-  checking: boolean;
-  broken: boolean;
-  /** Where the code came from, so a bad one is explained in the right place. */
-  typed: boolean;
-  /** A code the buyer typed in. */
-  apply: (code: string) => void;
-  /** Drops the referral: the buyer removed it, or the checkout turned it down. */
-  drop: () => void;
-}
-
-/**
- * The referral this visitor arrived with, from a link or typed in. A code the server says
- * does not work is dropped and said so; one it could not check yet is still sent, and the
- * checkout checks it again.
- */
-export function useReferral(): Referral {
-  const { search } = useLocation();
-  const [code, setCode] = useState(() => referralCodeFrom(search));
-  const [typed, setTyped] = useState(false);
-  const referrer = useReferrer(code);
-
-  const status = referrer.isError ? apiStatus(referrer.error) : undefined;
-  const broken = code !== "" && (status === 400 || status === 422);
-
-  useEffect(() => {
-    if (broken) forgetReferralCode();
-  }, [broken]);
-
-  return {
-    code: broken ? "" : code,
-    firstName: referrer.data ?? null,
-    checking: code !== "" && referrer.isFetching,
-    broken,
-    typed,
-    apply: (next) => {
-      const clean = next.trim().toUpperCase();
-      if (!clean) return;
-      rememberReferralCode(clean);
-      setTyped(true);
-      setCode(clean);
-    },
-    drop: () => {
-      forgetReferralCode();
-      setCode("");
-    },
-  };
-}
-
-/** A refusal that names the referral link means the link went bad: pay without it. */
-export const referralRefused = (message: string) => /referral link/i.test(message);
+import type { Referral } from "@/lib/course";
 
 export function ReferralNote({ referral }: { referral: Referral }) {
   if (referral.firstName)
@@ -77,13 +14,6 @@ export function ReferralNote({ referral }: { referral: Referral }) {
             Code <span className="font-semibold tracking-[0.12em] text-ink">{referral.code}</span>
           </span>
         </span>
-        <button
-          type="button"
-          onClick={referral.drop}
-          className="shrink-0 text-xs font-semibold text-muted hover:text-ink hover:underline"
-        >
-          Remove
-        </button>
       </div>
     );
 

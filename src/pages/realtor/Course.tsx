@@ -7,9 +7,15 @@ import { Panel } from "@/components/dashboard/Panel";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { Reveal } from "@/components/ui/Reveal";
 import { buttonClasses } from "@/components/ui/Button";
-import { ReferralNote, referralRefused, useReferral } from "@/components/course/Referral";
+import { ReferralNote } from "@/components/course/Referral";
 import { apiMessage } from "@/lib/api";
-import { useCourse, useCourseCheckout, useMyEnrollment } from "@/lib/course";
+import {
+  referralRefused,
+  useCourse,
+  useCourseCheckout,
+  useMyEnrollment,
+  useReferral,
+} from "@/lib/course";
 import { formatPriceFull } from "@/lib/format";
 import { cn } from "@/lib/cn";
 

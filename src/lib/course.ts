@@ -1,6 +1,8 @@
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { api } from "./api";
+import { api, apiStatus } from "./api";
 import { ME_KEY } from "./auth";
 
 /**
@@ -672,3 +674,59 @@ export function useAdminEnrollments(query: EnrollmentsQuery, poll = false) {
     },
   });
 }
+
+export interface Referral {
+  /** The code to send with the checkout; empty when there is none or it does not work. */
+  code: string;
+  /** Set once the code is confirmed. */
+  firstName: string | null;
+  checking: boolean;
+  broken: boolean;
+  /** Where the code came from, so a bad one is explained in the right place. */
+  typed: boolean;
+  /** A code the buyer typed in. */
+  apply: (code: string) => void;
+  /** Drops the referral: the buyer removed it, or the checkout turned it down. */
+  drop: () => void;
+}
+
+/**
+ * The referral this visitor arrived with, from a link or typed in. A code the server says
+ * does not work is dropped and said so; one it could not check yet is still sent, and the
+ * checkout checks it again.
+ */
+export function useReferral(): Referral {
+  const { search } = useLocation();
+  const [code, setCode] = useState(() => referralCodeFrom(search));
+  const [typed, setTyped] = useState(false);
+  const referrer = useReferrer(code);
+
+  const status = referrer.isError ? apiStatus(referrer.error) : undefined;
+  const broken = code !== "" && (status === 400 || status === 422);
+
+  useEffect(() => {
+    if (broken) forgetReferralCode();
+  }, [broken]);
+
+  return {
+    code: broken ? "" : code,
+    firstName: referrer.data ?? null,
+    checking: code !== "" && referrer.isFetching,
+    broken,
+    typed,
+    apply: (next) => {
+      const clean = next.trim().toUpperCase();
+      if (!clean) return;
+      rememberReferralCode(clean);
+      setTyped(true);
+      setCode(clean);
+    },
+    drop: () => {
+      forgetReferralCode();
+      setCode("");
+    },
+  };
+}
+
+/** A refusal that names the referral link means the link went bad: pay without it. */
+export const referralRefused = (message: string) => /referral link/i.test(message);

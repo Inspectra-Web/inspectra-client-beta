@@ -22,12 +22,15 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { apiMessage, apiStatus } from "@/lib/api";
 import { useMe, type AuthUser } from "@/lib/auth";
 import {
+  referralRefused,
   useCourseCheckout,
   useJoinCourse,
   useMyEnrollment,
+  useReferral,
   type PublicCourse,
+  type Referral,
 } from "@/lib/course";
-import { ReferralNote, referralRefused, useReferral, type Referral } from "./Referral";
+import { ReferralNote } from "./Referral";
 import { joinCourseSchema, type JoinCourseValues } from "@/lib/courseSchema";
 import { formatPriceFull } from "@/lib/format";
 import { cn } from "@/lib/cn";

@@ -53,6 +53,8 @@ export interface UserDetail {
   profile: Profile | null;
   /** Realtor-only: the server does not look it up for other roles. */
   identity: Omit<Identity, "profileMissing"> | null;
+  /** Realtor-only, and null until the realtor first opens their referral link. */
+  referralCode: string | null;
 }
 
 interface DirectoryResponse {

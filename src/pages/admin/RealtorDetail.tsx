@@ -21,6 +21,7 @@ import {
   MessageSquare,
   Phone,
   ShieldCheck,
+  Ticket,
   User,
   UsersRound,
   WalletMinimal,
@@ -308,7 +309,7 @@ function RealtorDetailView({ detail }: { detail: UserDetail }) {
       </Reveal>
 
       <Reveal y={16}>
-        <WalletPanel realtorId={user.id} />
+        <WalletPanel realtorId={user.id} referralCode={detail.referralCode} />
       </Reveal>
 
       <ConfirmDialog
@@ -408,7 +409,13 @@ function VirtualAccountPanel({ realtorId }: { realtorId: string }) {
   );
 }
 
-function WalletPanel({ realtorId }: { realtorId: string }) {
+function WalletPanel({
+  realtorId,
+  referralCode,
+}: {
+  realtorId: string;
+  referralCode: string | null;
+}) {
   const { data: wallet, isPending, isError, error } = useAdminRealtorWallet(realtorId);
   const balances = useAdminRealtorWalletBalances(realtorId, wallet?.status === "active");
   const { data: prices } = useTokenPrices();
@@ -454,8 +461,12 @@ function WalletPanel({ realtorId }: { realtorId: string }) {
         </div>
       </div>
 
+      <dl className="mt-4">
+        <Detail icon={Ticket} label="Referral code" value={referralCode ?? "Not issued yet"} />
+      </dl>
+
       {active && (
-        <dl className="mt-4">
+        <dl>
           {balances.isPending ? (
             <Detail icon={Coins} label="Balance" value="Loading" />
           ) : balances.isError || !balances.data ? (

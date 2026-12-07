@@ -1,4 +1,4 @@
-import { Coins, CreditCard, PlayCircle, Sparkles, type LucideIcon } from "lucide-react";
+import { Blocks, Coins, CreditCard, Sparkles, type LucideIcon } from "lucide-react";
 
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
@@ -9,22 +9,22 @@ export function CoursePath({ price }: { price: number }) {
   const steps: { title: string; body: string; Icon: LucideIcon }[] = [
     {
       title: `Enrol for ${formatPriceFull(price)}`,
-      body: "One form, one payment. Your course opens straight away.",
+      body: "One form, one payment. Your realtor account and your course open together.",
       Icon: CreditCard,
     },
     {
-      title: "Take the masterclasses",
-      body: "Blockchain, then AI storytelling that turns viewers into buyers.",
+      title: "Make videos that sell",
+      body: "AI storytelling that turns your listings into videos buyers watch to the end, then call you about.",
       Icon: Sparkles,
     },
     {
-      title: "How INSPECTRA works",
-      body: "How your rewards are earned, and how to make the most of it.",
-      Icon: PlayCircle,
+      title: "Understand digital assets",
+      body: "Blockchain in plain language, and how to hold and use what you earn safely.",
+      Icon: Blocks,
     },
     {
       title: "Earn on every deal",
-      body: "A $USD digital asset on every INSPECTRA transaction you close.",
+      body: "A reward in dollars on every transaction you close through INSPECTRA.",
       Icon: Coins,
     },
   ];
@@ -34,8 +34,8 @@ export function CoursePath({ price }: { price: number }) {
       <Container>
         <SectionHeading
           eyebrow="How it works"
-          title="From one video to earning your first deflationary digital asset in $USD"
-          intro="Deflationary means that as you earn, scarcity sets in: the total supply of the asset decreases."
+          title="From your first lesson to your first reward"
+          intro="Four steps, and you can take every one of them on your phone."
         />
 
         {/* Each card spans three shared rows (head, title, body), so they line up across

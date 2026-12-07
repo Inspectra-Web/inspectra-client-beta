@@ -52,10 +52,9 @@ export function CourseEnrol({ course }: { course: PublicCourse }) {
   }, [hash]);
 
   const facts: { label: string; Icon: LucideIcon }[] = [
-    { label: "Blockchain technology masterclass", Icon: Blocks },
-    { label: "Advanced AI storytelling masterclass", Icon: Sparkles },
-    { label: "How INSPECTRA works and how rewards are earned", Icon: Play },
-    { label: "A $USD digital asset on every transaction", Icon: Coins },
+    { label: "Advanced AI storytelling masterclass, for property videos", Icon: Sparkles },
+    { label: "Blockchain and digital assets, in plain language", Icon: Blocks },
+    { label: "A reward in dollars on every deal you close", Icon: Coins },
     { label: "Paid-for mentorship for the first 100 realtors", Icon: Users },
     { label: "Watch on your phone or laptop", Icon: Smartphone },
   ];

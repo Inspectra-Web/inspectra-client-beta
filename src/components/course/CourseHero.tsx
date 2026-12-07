@@ -50,9 +50,9 @@ export function CourseHero({ course }: { course: PublicCourse }) {
               variants={item}
               className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-white/70"
             >
-              <span className="whitespace-nowrap text-[#38c0ff]">Realtor course</span>
+              <span className="whitespace-nowrap text-[#38c0ff]">For Nigerian realtors</span>
               <span className="h-px w-8 bg-white/30" aria-hidden />
-              <span className="whitespace-nowrap">Blockchain and AI storytelling</span>
+              <span className="whitespace-nowrap">Sell more with video</span>
             </motion.p>
 
             <motion.h1
@@ -81,7 +81,7 @@ export function CourseHero({ course }: { course: PublicCourse }) {
                 <ArrowDown className="size-4" aria-hidden />
               </a>
               <p className="text-sm text-white/60">
-                One payment. Your first digital asset reward starts here.
+                One payment. Watch on your phone, at your own pace.
               </p>
             </motion.div>
           </div>
@@ -152,7 +152,7 @@ function CourseCard({ course }: { course: PublicCourse }) {
 
           <div className="mt-5 flex items-center gap-3 rounded-2xl bg-brand/10 px-4 py-3 ring-1 ring-brand/25">
             <Coins className="size-5 shrink-0 text-[#38c0ff]" aria-hidden />
-            <p className="text-sm text-white/85">Earn a $USD digital asset on every INSPECTRA deal</p>
+            <p className="text-sm text-white/85">Earn a reward in dollars on every deal you close on INSPECTRA</p>
           </div>
 
           <div className="mt-5 flex items-end justify-between gap-4 border-t border-white/10 pt-4">

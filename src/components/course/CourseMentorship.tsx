@@ -5,8 +5,8 @@ import { Reveal } from "@/components/ui/Reveal";
 
 const GAINS: { label: string; Icon: LucideIcon }[] = [
   { label: "One-on-one guidance on your own listings", Icon: MessagesSquare },
-  { label: "Stories that travel further than an ad", Icon: Sparkles },
-  { label: "More enquiries that turn into sales", Icon: TrendingUp },
+  { label: "Videos that reach buyers beyond your WhatsApp contacts", Icon: Sparkles },
+  { label: "More enquiries that turn into inspections and sales", Icon: TrendingUp },
 ];
 
 /** The launch offer: mentorship paid for by INSPECTRA for the first hundred realtors. */
@@ -24,11 +24,12 @@ export function CourseMentorship() {
             Launch offer
           </span>
           <h2 className="display mt-4 text-[2.9rem] leading-[1.08] text-white text-balance max-lg:text-4xl max-sm:text-[2rem]">
-            Be amongst the first to enjoy mentorship after your masterclasses
+            Get one-on-one help with your own listings
           </h2>
           <p className="mt-6 max-w-xl text-[1.05rem] leading-relaxed text-white/70">
-            Be one of the first 100 realtors to get your Advanced AI Storytelling mentorship fully
-            paid for by INSPECTRA, and start closing more sales.
+            The first 100 realtors to enrol get Advanced AI Storytelling mentorship, fully paid for
+            by INSPECTRA. Bring the properties you are selling right now and work on them with a
+            mentor.
           </p>
 
           <ul className="mt-9 space-y-4">

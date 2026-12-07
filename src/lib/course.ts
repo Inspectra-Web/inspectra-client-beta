@@ -283,9 +283,14 @@ export function useReferrer(code: string) {
 
 const REFERRAL_KEY = "inspectra:referral";
 
+/** Only the first read of a page load may drop the kept code, so a detour through sign in
+ *  and back still finds it. */
+let referralChecked = false;
+
 /**
  * The referral code a visitor arrived with: `?ref=` on the course link, kept for the tab so
- * it survives a reload or a detour through sign in. Storage can be unavailable (a private
+ * it survives a detour through sign in or another page. Reloading /course without the
+ * `?ref=` drops it. Storage can be unavailable (a private
  * window), so every read and write is guarded and the page works without it.
  */
 export function referralCodeFrom(search: string): string {
@@ -293,10 +298,20 @@ export function referralCodeFrom(search: string): string {
 
   try {
     if (fromLink) sessionStorage.setItem(REFERRAL_KEY, fromLink);
+    else if (!referralChecked && openedOnCourse()) sessionStorage.removeItem(REFERRAL_KEY);
     return fromLink || (sessionStorage.getItem(REFERRAL_KEY) ?? "");
   } catch {
     return fromLink;
+  } finally {
+    referralChecked = true;
   }
+}
+
+/** The page was loaded or reloaded at /course itself, so a missing `?ref=` means the visitor
+ *  took it off the link, not that they browsed here from another page. */
+function openedOnCourse(): boolean {
+  const [entry] = performance.getEntriesByType("navigation");
+  return entry ? new URL(entry.name).pathname.replace(/\/$/, "") === "/course" : false;
 }
 
 /** A code the buyer typed in, kept the same way as one from a link. */

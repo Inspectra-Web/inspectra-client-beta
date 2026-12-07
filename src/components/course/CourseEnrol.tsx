@@ -169,6 +169,9 @@ function ReferralNote({ referral }: { referral: Referral }) {
         <UserCheck className="size-4 shrink-0 text-brand-ink" aria-hidden />
         <span className="min-w-0 flex-1">
           Referred by <span className="font-semibold capitalize">{referral.firstName}</span>
+          <span className="mt-0.5 block text-xs text-muted">
+            Code <span className="font-semibold tracking-[0.12em] text-ink">{referral.code}</span>
+          </span>
         </span>
         <button
           type="button"

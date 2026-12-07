@@ -12,7 +12,7 @@ export function TokenValue({ amount, symbol, className }: { amount: string; symb
   if (!value) return null;
 
   return (
-    <p className={cn("text-sm tabular-nums text-muted", className)} title="At today's price">
+    <p className={cn("text-base tabular-nums text-muted", className)} title="At today's price">
       {value}
     </p>
   );

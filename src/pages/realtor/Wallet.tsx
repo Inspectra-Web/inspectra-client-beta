@@ -165,7 +165,7 @@ function BalanceCard({ balance, tint, onSend }: { balance: TokenBalance; tint?: 
           {balance.symbol}
         </span>
       </p>
-      <TokenValue amount={balance.amount} symbol={balance.symbol} className="mt-1.5" />
+      <TokenValue amount={balance.amount} symbol={balance.symbol} className="mt-2 text-lg font-medium" />
     </section>
   );
 }

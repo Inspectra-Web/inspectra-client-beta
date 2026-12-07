@@ -127,7 +127,7 @@ function ReferralShare({ referral }: { referral: Referral }) {
             <dd className="mt-1 truncate text-lg font-semibold tabular-nums text-ink">{value}</dd>
             {tokens && Number(tokens) > 0 && (
               <dd>
-                <TokenValue amount={tokens} symbol={referral.symbol} className="truncate text-xs" />
+                <TokenValue amount={tokens} symbol={referral.symbol} className="truncate text-sm" />
               </dd>
             )}
           </div>
@@ -189,7 +189,7 @@ function ReferralRewardRow({ reward }: { reward: Reward }) {
       {amount && reward.tokens && (
         <div className="shrink-0 text-right max-sm:text-left">
           <p className="font-semibold tabular-nums text-ink">{amount}</p>
-          <TokenValue amount={reward.tokens} symbol={reward.symbol} className="text-xs" />
+          <TokenValue amount={reward.tokens} symbol={reward.symbol} className="text-sm" />
         </div>
       )}
       {delivered && reward.explorerUrl && (

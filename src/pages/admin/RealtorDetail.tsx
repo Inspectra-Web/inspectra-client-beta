@@ -472,7 +472,7 @@ function WalletPanel({ realtorId }: { realtorId: string }) {
                   <>
                     {formatTokenAmount(balance.amount)} {balance.symbol}
                     {tokenValue(balance.amount, balance.symbol, prices) && (
-                      <span className="block text-xs font-normal tabular-nums text-muted">
+                      <span className="block text-sm font-normal tabular-nums text-muted">
                         {tokenValue(balance.amount, balance.symbol, prices)}
                       </span>
                     )}

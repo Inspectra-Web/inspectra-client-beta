@@ -40,7 +40,7 @@ export function CoursePath({ price }: { price: number }) {
 
         {/* Each card spans three shared rows (head, title, body), so they line up across
             the row even when one title wraps. */}
-        <ol className="mt-16 grid grid-cols-4 gap-x-5 gap-y-5 max-lg:grid-cols-2 max-sm:mt-12 max-sm:grid-cols-1">
+        <ol className="mt-16 grid grid-cols-2 gap-x-5 gap-y-5 max-sm:mt-12 max-sm:grid-cols-1">
           {steps.map(({ title, body, Icon }, i) => (
             <li key={title} className="row-span-3 grid grid-rows-subgrid">
               <Reveal

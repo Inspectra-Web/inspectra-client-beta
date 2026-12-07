@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from "react";
+import { useState, type ComponentType, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { toast } from "react-toastify";
 import {
@@ -39,7 +39,7 @@ import {
 } from "@/lib/adminUsers";
 import { useAdminRealtorVirtualAccount } from "@/lib/adminVirtualAccounts";
 import { useAdminRealtorWallet, useAdminRealtorWalletBalances } from "@/lib/adminWallets";
-import { CHAIN_NAMES, formatTokenAmount } from "@/lib/wallet";
+import { CHAIN_NAMES, formatTokenAmount, tokenValue, useTokenPrices } from "@/lib/wallet";
 import { idEndings } from "@/lib/identity";
 import { formatKobo } from "@/lib/virtualAccount";
 import { displayName, formatDate, formatPhone } from "@/lib/format";
@@ -411,6 +411,7 @@ function VirtualAccountPanel({ realtorId }: { realtorId: string }) {
 function WalletPanel({ realtorId }: { realtorId: string }) {
   const { data: wallet, isPending, isError, error } = useAdminRealtorWallet(realtorId);
   const balances = useAdminRealtorWalletBalances(realtorId, wallet?.status === "active");
+  const { data: prices } = useTokenPrices();
 
   if (isPending)
     return (
@@ -467,7 +468,16 @@ function WalletPanel({ realtorId }: { realtorId: string }) {
                 key={balance.symbol}
                 icon={Coins}
                 label={balance.name}
-                value={`${formatTokenAmount(balance.amount)} ${balance.symbol}`}
+                value={
+                  <>
+                    {formatTokenAmount(balance.amount)} {balance.symbol}
+                    {tokenValue(balance.amount, balance.symbol, prices) && (
+                      <span className="block text-xs font-normal tabular-nums text-muted">
+                        {tokenValue(balance.amount, balance.symbol, prices)}
+                      </span>
+                    )}
+                  </>
+                }
               />
             ))
           )}
@@ -507,7 +517,7 @@ function Detail({
 }: {
   icon: ComponentType<{ className?: string }>;
   label: string;
-  value: string;
+  value: ReactNode;
 }) {
   return (
     <div className="flex items-center justify-between gap-4 border-b border-line/70 py-2.5 last:border-b-0">

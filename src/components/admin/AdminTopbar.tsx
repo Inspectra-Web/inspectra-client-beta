@@ -13,6 +13,7 @@ const TITLES: Record<string, string> = {
   "/admin/listings": "Listings",
   "/admin/users": "Users",
   "/admin/payments": "Payments",
+  "/admin/statements": "Statements",
   "/admin/virtual-accounts": "Virtual accounts",
   "/admin/wallets": "Wallets",
   "/admin/account": "Account",
@@ -24,13 +25,12 @@ export function AdminTopbar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const { pathname } = useLocation();
   const title =
     TITLES[pathname] ??
-    (pathname.startsWith("/admin/realtors/") && pathname.endsWith("/statement")
-      ? "Statement"
-      : null) ??
     (pathname.startsWith("/admin/verification")
       ? "Verification"
       : pathname.startsWith("/admin/disputes")
         ? "Disputes"
+      : pathname.startsWith("/admin/statements")
+        ? "Statements"
       : pathname.startsWith("/admin/realtors")
         ? "Realtors"
         : pathname.startsWith("/admin/listings")

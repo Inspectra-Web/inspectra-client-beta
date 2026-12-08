@@ -20,7 +20,6 @@ import {
   MapPinned,
   MessageSquare,
   Phone,
-  ReceiptText,
   ShieldCheck,
   Ticket,
   User,
@@ -150,33 +149,24 @@ function RealtorDetailView({ detail }: { detail: UserDetail }) {
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-2.5 max-sm:w-full">
-                <Link
-                  to={`/admin/realtors/${user.id}/statement`}
-                  className={buttonClasses("outline", "md", "max-sm:flex-1")}
-                >
-                  <ReceiptText className="size-4" aria-hidden />
-                  View statement
-                </Link>
-                <Button
-                  variant="outline"
-                  disabled={updateStatus.isPending}
-                  className={cn(
-                    "max-sm:flex-1",
-                    suspended ? "text-verified hover:bg-verified/10" : "text-rose-500 hover:bg-rose-500/10",
-                  )}
-                  onClick={() => setConfirming(true)}
-                >
-                  {updateStatus.isPending ? (
-                    <Loader2 className="size-4 animate-spin" aria-hidden />
-                  ) : suspended ? (
-                    <CircleCheck className="size-4" aria-hidden />
-                  ) : (
-                    <Ban className="size-4" aria-hidden />
-                  )}
-                  {suspended ? "Reactivate" : "Suspend"}
-                </Button>
-              </div>
+              <Button
+                variant="outline"
+                disabled={updateStatus.isPending}
+                className={cn(
+                  "max-sm:w-full",
+                  suspended ? "text-verified hover:bg-verified/10" : "text-rose-500 hover:bg-rose-500/10",
+                )}
+                onClick={() => setConfirming(true)}
+              >
+                {updateStatus.isPending ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden />
+                ) : suspended ? (
+                  <CircleCheck className="size-4" aria-hidden />
+                ) : (
+                  <Ban className="size-4" aria-hidden />
+                )}
+                {suspended ? "Reactivate" : "Suspend"}
+              </Button>
             </div>
 
             {/* quick facts */}

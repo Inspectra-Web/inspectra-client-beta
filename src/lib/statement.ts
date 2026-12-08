@@ -114,13 +114,15 @@ interface StatementResponse {
 
 export const STATEMENT_KEY = [...PAYMENTS_KEY, "statement"];
 
-export function useStatement(query: StatementQuery) {
+/** The realtor's own statement, or with `realtorId` an admin's view of that realtor's. */
+export function useStatement(query: StatementQuery, realtorId?: string) {
   return useQuery({
-    queryKey: [...STATEMENT_KEY, query],
+    queryKey: [...STATEMENT_KEY, realtorId ?? "me", query],
     queryFn: async () => {
-      const res = await api.get<StatementResponse>("/payments/me/statement", {
-        params: query,
-      });
+      const path = realtorId
+        ? `/admin/realtors/${realtorId}/statement`
+        : "/payments/me/statement";
+      const res = await api.get<StatementResponse>(path, { params: query });
       return res.data.data;
     },
     placeholderData: keepPreviousData,

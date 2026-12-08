@@ -62,6 +62,7 @@ import { AdminRequestDetail } from "@/pages/admin/RequestDetail";
 import { AdminListingDetail } from "@/pages/admin/ListingDetail";
 import { AdminRealtors } from "@/pages/admin/Realtors";
 import { AdminRealtorDetail } from "@/pages/admin/RealtorDetail";
+import { AdminRealtorStatement } from "@/pages/admin/RealtorStatement";
 import { AdminUsers } from "@/pages/admin/Users";
 import { AdminUserDetail } from "@/pages/admin/UserDetail";
 import { AdminPayments } from "@/pages/admin/Payments";
@@ -191,6 +192,7 @@ export const router = createBrowserRouter([
           { path: "listings/:id", element: <AdminListingDetail /> },
           { path: "realtors", element: <AdminRealtors /> },
           { path: "realtors/:id", element: <AdminRealtorDetail /> },
+          { path: "realtors/:id/statement", element: <AdminRealtorStatement /> },
           { path: "disputes", element: <AdminDisputes /> },
           { path: "disputes/:id", element: <AdminDisputeDetail /> },
           { path: "users", element: <AdminUsers /> },

@@ -24,6 +24,9 @@ export function AdminTopbar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const { pathname } = useLocation();
   const title =
     TITLES[pathname] ??
+    (pathname.startsWith("/admin/realtors/") && pathname.endsWith("/statement")
+      ? "Statement"
+      : null) ??
     (pathname.startsWith("/admin/verification")
       ? "Verification"
       : pathname.startsWith("/admin/disputes")

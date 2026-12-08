@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  ArrowLeft,
   Check,
   Coins,
   ExternalLink,
@@ -108,7 +109,11 @@ export function StatementView({ realtorId }: { realtorId?: string }) {
   const [query, setQuery] = useState<StatementQuery>(EMPTY_STATEMENT_QUERY);
   const [typed, setTyped] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Below xl a tapped row swaps the list for its receipt, and Back swaps it back.
+  const [reading, setReading] = useState(false);
   const receiptRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLDivElement>(null);
+  const firstRender = useRef(true);
 
   useEffect(() => {
     const timer = setTimeout(
@@ -128,14 +133,28 @@ export function StatementView({ realtorId }: { realtorId?: string }) {
     realtorId,
   );
 
-  // Below xl the receipt sits under the table, so a tap would change something off screen.
+  // Each swap lands where the reader expects: the receipt at its top, the list back at the
+  // row they opened. Desktop shows both at once, so nothing moves there.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    if (window.matchMedia("(min-width: 1280px)").matches) return;
+    if (reading)
+      receiptRef.current?.scrollIntoView({
+        block: "start",
+        behavior: "instant",
+      });
+    else
+      tableRef.current
+        ?.querySelector('[aria-selected="true"]')
+        ?.scrollIntoView({ block: "center", behavior: "instant" });
+  }, [reading]);
+
   const select = (id: string) => {
     setSelectedId(id);
-    if (!window.matchMedia("(min-width: 1280px)").matches)
-      receiptRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+    setReading(true);
   };
 
   const entries = data?.entries ?? [];
@@ -170,7 +189,7 @@ export function StatementView({ realtorId }: { realtorId?: string }) {
         </Reveal>
       ) : (
         <>
-          <Reveal y={16}>
+          <Reveal y={16} className={cn(reading && "max-xl:hidden")}>
             <div className="grid grid-cols-3 gap-5 max-md:grid-cols-1">
               <StatCard
                 icon={ReceiptText}
@@ -192,7 +211,7 @@ export function StatementView({ realtorId }: { realtorId?: string }) {
             </div>
           </Reveal>
 
-          <Reveal y={16}>
+          <Reveal y={16} className={cn(reading && "max-xl:hidden")}>
             <Toolbar
               query={query}
               counts={data.counts}
@@ -216,9 +235,11 @@ export function StatementView({ realtorId }: { realtorId?: string }) {
             <Reveal y={16}>
               <div className="grid grid-cols-[minmax(0,1fr)_400px] items-start gap-6 max-xl:grid-cols-1">
                 <div
+                  ref={tableRef}
                   className={cn(
                     "min-w-0 space-y-4 transition-opacity",
                     isPlaceholderData && "opacity-60",
+                    reading && "max-xl:hidden",
                   )}
                 >
                   <EntriesTable
@@ -237,8 +258,19 @@ export function StatementView({ realtorId }: { realtorId?: string }) {
                 </div>
                 <div
                   ref={receiptRef}
-                  className="min-w-0 scroll-mt-24 xl:sticky xl:top-24"
+                  className={cn(
+                    "min-w-0 scroll-mt-24 xl:sticky xl:top-24",
+                    !reading && "max-xl:hidden",
+                  )}
                 >
+                  <button
+                    type="button"
+                    onClick={() => setReading(false)}
+                    className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink xl:hidden"
+                  >
+                    <ArrowLeft className="size-4" aria-hidden />
+                    Back to statement
+                  </button>
                   <Receipt entry={selected} />
                 </div>
               </div>
@@ -246,7 +278,7 @@ export function StatementView({ realtorId }: { realtorId?: string }) {
           )}
 
           {viewer === "realtor" && (
-            <p className="text-sm text-muted">
+            <p className={cn("text-sm text-muted", reading && "max-xl:hidden")}>
               Rewards are paid as a digital asset valued in dollars. Its value
               can go up or down.
             </p>

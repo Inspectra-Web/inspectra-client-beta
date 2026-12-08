@@ -10,7 +10,7 @@ export const courseSchema = z.object({
   price: z
     .number({ error: "Enter a price" })
     .int("Whole naira only")
-    .min(14_286, "At least ₦14,286, so the realtor's reward stays above ₦10,000"),
+    .min(12_308, "At least ₦12,308, so the realtor's reward stays above ₦10,000"),
 });
 
 export type CourseValues = z.infer<typeof courseSchema>;

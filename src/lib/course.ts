@@ -119,7 +119,7 @@ export interface EnrollmentIncentive {
   status: IncentiveStatus;
   /** Naira Flutterwave sends to Planbok. Set when the transfer is first sent. */
   amount?: number;
-  /** INSPECTRA's share of the price: 30%, or 25% when referred. */
+  /** INSPECTRA's share of the price, fixed when it was paid: 18.75% now (30%, or 25% when referred, before 2026-12-08). */
   kept?: number;
   /** Flutterwave's fee on the course payment. */
   collectionFee?: number;

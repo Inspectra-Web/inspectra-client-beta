@@ -294,7 +294,7 @@ const TONE_CLS: Record<Tone, string> = {
 
 /**
  * The realtor's LBT reward in a line, plus the one detail that explains it. What is left of
- * the payment after INSPECTRA's share (30%, or 25% when referred) and Flutterwave's fees goes
+ * the payment after INSPECTRA's share (18.75%; 30%, or 25% when referred, before 2026-12-08) and Flutterwave's fees goes
  * into our Planbok account, on to LambaCard less Planbok's ₦15, and buys tokens into the
  * realtor's wallet. The table shows the title; the detail shows both.
  */
@@ -517,12 +517,19 @@ function MoneySection({ enrollment }: { enrollment: Enrollment }) {
       </Section>
     );
 
-  const share = enrollment.referral ? "25%" : "30%";
+  // Read off the row, not today's rate: a payment keeps the share it was charged at.
+  const share = `${Number(((incentive.kept / enrollment.amount) * 100).toFixed(2))}%`;
+  // What is left once every fee is paid, from the money that actually moved, so it holds
+  // for the 18.75% share that pays the fees and the older shares that had them on top.
+  const net =
+    incentive.amount && incentive.collectionFee !== undefined && incentive.transferFee !== undefined
+      ? enrollment.amount - incentive.collectionFee - incentive.transferFee - incentive.amount
+      : null;
 
   return (
     <Section title="Money">
       <Row label="Course price" value={formatNaira(enrollment.amount)} />
-      <Row label={`INSPECTRA keeps (${share})`} value={formatNaira(incentive.kept)} />
+      <Row label={`INSPECTRA's share (${share})`} value={formatNaira(incentive.kept)} />
       <Row
         label="Flutterwave fee, payment"
         value={incentive.collectionFee !== undefined ? formatNaira(incentive.collectionFee) : "Not recorded"}
@@ -534,6 +541,7 @@ function MoneySection({ enrollment }: { enrollment: Enrollment }) {
       <Row label="Sent to Planbok" value={incentive.amount ? formatNaira(incentive.amount) : pending} />
       <Row label="Planbok fee" value={formatNaira(PLANBOK_TRANSFER_FEE)} />
       <Row label="Reached LambaCard" value={forwarded ? formatNaira(forwarded) : pending} />
+      <Row label="INSPECTRA keeps after fees" value={net !== null ? formatNaira(net) : pending} />
     </Section>
   );
 }

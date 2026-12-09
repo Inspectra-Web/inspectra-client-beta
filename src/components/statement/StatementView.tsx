@@ -38,7 +38,7 @@ import { Pager } from "@/components/dashboard/Pager";
 import { apiMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatDate, formatPriceFull, formatTime } from "@/lib/format";
-import { formatTokenAmount } from "@/lib/wallet";
+import { formatTokenAmount, tokenValue, useTokenPrices } from "@/lib/wallet";
 import {
   EMPTY_STATEMENT_QUERY,
   useStatement,
@@ -132,6 +132,7 @@ export function StatementView({ realtorId }: { realtorId?: string }) {
     query,
     realtorId,
   );
+  const { data: prices } = useTokenPrices();
 
   // Each swap lands where the reader expects: the receipt at its top, the list back at the
   // row they opened. Desktop shows both at once, so nothing moves there.
@@ -201,6 +202,13 @@ export function StatementView({ realtorId }: { realtorId?: string }) {
                 icon={Coins}
                 label={copy.walletCard}
                 value={`${formatTokenAmount(data.totals.tokensDelivered)} ${data.totals.symbol}`}
+                hint={
+                  tokenValue(
+                    data.totals.tokensDelivered,
+                    data.totals.symbol,
+                    prices,
+                  ) ?? undefined
+                }
               />
               <StatCard
                 icon={Gift}
